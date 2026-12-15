@@ -52,3 +52,6 @@ repo 沒有提交 `package-lock.json`，若因套件更新而建置失敗再補�
 ## 免費方案
 Workers Free + KV（每日約 1 次 token 寫入）即可；沒有使用 Durable Object 或自訂網域。
 `get_sleep` 單次最多 40 個子請求（1240 天），避免超過免費方案上限。
+
+## Repo 改名或更換後
+Cloudflare 的 Git 連線會失效（後台顯示 disconnected）。到 GitHub 的 Cloudflare App 設定授權新 repo，再到 Builds 重新 Connect。
