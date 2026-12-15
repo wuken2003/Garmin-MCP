@@ -118,15 +118,18 @@ GitHub → 右上角頭像 → **Settings** → 左側最下面 **Developer sett
 
 ## 能查什麼
 
-| Tool | 內容 |
-|---|---|
-| `get_activities` | 期間內的活動清單（一次最多 100 筆，可翻頁） |
-| `get_activity_detail` | 單筆活動詳情 |
-| `get_sleep` | 睡眠（長區間自動分段，單次最多 1240 天） |
-| `get_hrv` | 心率變異 |
-| `get_daily_summary` | 步數、熱量、心率等每日摘要 |
+共 27 個唯讀工具,涵蓋 Garmin Personal API 的查詢功能(只有下載活動原始檔沒有做)。
 
-區間越長回傳量越大，很快會用掉對話額度，建議一次查一個月。
+| 類別 | Tools |
+|---|---|
+| 活動 | `get_activities`、`get_activity_detail`、`get_activity_workouts`、`get_activity_types`、`get_wellness_activities` |
+| 睡眠與恢復 | `get_sleep`、`get_sleep_detail`、`get_hrv`、`get_hrv_detail`、`get_body_battery`、`get_stress`、`get_spo2` |
+| 每日健康 | `get_daily_summary`、`get_day_summary`、`get_steps`、`get_hydration`、`get_heart_rate` |
+| 體能與身體 | `get_vo2max`、`get_fitness_age`、`get_heart_rate_zones`、`get_weight_summary`、`get_weight_entries`、`get_weight_goals` |
+| 飲食、週期、設定 | `get_nutrition_log`、`get_menstrual_summary`、`get_menstrual_day`、`get_user_settings` |
+
+睡眠、步數、壓力、飲水、Body Battery、體重紀錄超過 Garmin 單次上限時會自動分段查詢。每日摘要單次最多 1 年。
+區間越長回傳量越大,很快會用掉對話額度,建議一次查一個月。沒有記錄的項目(例如體重、飲食)會回傳空值。
 
 ## 維護
 
@@ -157,7 +160,7 @@ npx wrangler kv key delete --binding OAUTH_KV --remote garmin:access_token
 ## 安全注意事項
 
 - 密鑰只存在 Cloudflare，不要寫進程式碼、不要貼到聊天或 issue 裡。
-- 這個服務能讀到你的健康與位置資料，只把 `ALLOWED_GITHUB_LOGIN` 設成你自己，並為 GitHub 帳號開啟兩步驟驗證。
+- 這個服務能讀到你的健康、位置、飲食、生理週期與個人設定資料，只把 `ALLOWED_GITHUB_LOGIN` 設成你自己，並為 GitHub 帳號開啟兩步驟驗證。
 - Garmin Personal API 僅供個人讀取自己的資料。
 
 ## 授權

@@ -7,6 +7,7 @@
 wrangler.toml            Worker 設定（不含任何個人資料或密鑰）
 src/index.ts             OAuthProvider + MCP tools（createMcpHandler，不使用 Durable Object）
 src/github-handler.ts    GitHub 登入流程 + 帳號白名單（callback 內，發 token 之前）
+src/tools.ts             27 個唯讀 tool 與自動分段
 src/garmin.ts            API key 換 token、KV 快取、garminGet()
 src/utils.ts, src/workers-oauth-utils.ts   Cloudflare 官方範本 (cloudflare/ai remote-mcp-github-oauth)
 .dev.vars.example        設定值範本
@@ -15,10 +16,12 @@ src/utils.ts, src/workers-oauth-utils.ts   Cloudflare 官方範本 (cloudflare/a
 ## Garmin API
 - 官方文件只寫了換 token：`POST https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token`，
   header `Authorization: ApiKey <key>`；token 效期 24 小時、沒有 refresh token。
-- 資料 endpoint 官方頁沒寫，是參考 Garmin 官方的 `garmin/connect-personal-api-python`：
-  token 回應是**純文字 JWT（不是 JSON）**，到期時間取 JWT 的 `exp`；資料用 `Authorization: Bearer <jwt>`，日期 `YYYY-MM-DD`。
-- 回應格式、區間上限、rate limit 都沒有文件。實測：睡眠區間 API 超過 32 天回 HTTP 400（所以 `get_sleep` 以 31 天分段）；
-  HRV、每日摘要、活動清單 45 天可行。
+- 路徑、參數和區間上限以官方 Swagger 規格為準:<https://developer.garmin.com/gc-developer-program/personal/swagger-docs/>
+  (規格嵌在該頁的 JavaScript 裡,一般網頁擷取看不到)。共 28 個 GET 操作,本專案做了 27 個,未做下載活動原始檔(回傳二進位)。
+- token 回應是**純文字 JWT(不是 JSON)**,到期時間取 JWT 的 `exp`(依官方 `garmin/connect-personal-api-python`);
+  資料用 `Authorization: Bearer <jwt>`,日期 `YYYY-MM-DD`。
+- 規格註明的區間上限:睡眠 31 天、Body Battery 31 天、飲水 31 天、步數 28 天、壓力 28 天、每日摘要 1 年、全部體重紀錄 364 天。
+  陣列回應的查詢由 `src/tools.ts` 的 `chunked()` 自動分段。其他未註明上限,rate limit 也沒有文件。
 
 ## 型別檢查
 需要 Node.js 20+。`npm install` 後執行 `npm run type-check`（`wrangler types && tsc --noEmit`）。
@@ -51,7 +54,7 @@ repo 沒有提交 `package-lock.json`，若因套件更新而建置失敗再補�
 
 ## 免費方案
 Workers Free + KV（每日約 1 次 token 寫入）即可；沒有使用 Durable Object 或自訂網域。
-`get_sleep` 單次最多 40 個子請求（1240 天），避免超過免費方案上限。
+自動分段的查詢單次最多 40 個子請求,避免超過免費方案上限。
 
 ## Repo 改名或更換後
 Cloudflare 的 Git 連線會失效（後台顯示 disconnected）。到 GitHub 的 Cloudflare App 設定授權新 repo，再到 Builds 重新 Connect。

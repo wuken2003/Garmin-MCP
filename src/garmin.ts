@@ -90,7 +90,9 @@ export async function garminGet(
 			const body = (await res.text()).slice(0, 500);
 			throw new GarminError(`Garmin API HTTP ${res.status}: ${body}`, res.status);
 		}
-		return res.json();
+		// Some endpoints answer with an empty body (e.g. 204) when there is no data.
+		const text = await res.text();
+		return text ? JSON.parse(text) : null;
 	}
 	throw new GarminError("Garmin API unauthorized after token refresh", 401);
 }
