@@ -1,0 +1,9 @@
+# 部署時：複製成 .dev.vars.deploy 填值，部署完刪掉。
+# 本機開發時：複製成 .dev.vars。兩個檔案都已被 gitignore，不要提交真實的值。
+GITHUB_CLIENT_ID=your-github-oauth-app-client-id
+GITHUB_CLIENT_SECRET=your-github-oauth-app-client-secret
+COOKIE_ENCRYPTION_KEY=64-random-hex-characters
+GARMIN_API_KEY=your-garmin-personal-api-key
+ALLOWED_GITHUB_LOGIN=your-github-username
+# 本機開發用 http://localhost:8788/mcp
+MCP_RESOURCE=https://garmin-mcp.your-subdomain.workers.dev/mcp

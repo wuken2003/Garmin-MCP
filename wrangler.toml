@@ -1,0 +1,28 @@
+name = "garmin-mcp"
+main = "src/index.ts"
+compatibility_date = "2025-03-10"
+compatibility_flags = ["nodejs_compat"]
+
+# 這個檔案不放任何個人資料。所有設定值都存在 Cloudflare 上（見下方 [secrets]）。
+
+# OAuth 狀態與 Garmin token 快取。不寫 id：wrangler deploy 會自動建立 KV namespace。
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+
+[observability]
+enabled = true
+
+[dev]
+port = 8788
+
+# 值不寫在這裡。部署：`wrangler deploy --secrets-file` 或 `wrangler secret put <NAME>`；
+# 本機開發：寫在 .dev.vars（已被 gitignore）。
+[secrets]
+required = [
+  "GITHUB_CLIENT_ID",
+  "GITHUB_CLIENT_SECRET",
+  "COOKIE_ENCRYPTION_KEY",
+  "GARMIN_API_KEY",
+  "ALLOWED_GITHUB_LOGIN", # 唯一允許登入的 GitHub 帳號名稱
+  "MCP_RESOURCE",         # https://<worker 名稱>.<子網域>.workers.dev/mcp
+]
